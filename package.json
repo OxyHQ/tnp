@@ -9,6 +9,8 @@
     "packages/*"
   ],
   "scripts": {
+    "prepare": "node scripts/install-git-hooks.mjs",
+    "verify": "bun scripts/pre-push.mjs --all",
     "dev": "bun run --parallel --no-exit-on-error dev:api dev:web",
     "dev:api": "cd apps/api && bun run dev",
     "dev:web": "cd apps/web && bun run dev",
