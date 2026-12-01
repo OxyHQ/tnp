@@ -5,6 +5,7 @@
  * every other Oxy backend.
  */
 
+import { guardRetriedParameters } from '@oxy.so/db';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import { config } from '../config.js';
@@ -49,6 +50,14 @@ export async function connectPostgres(): Promise<Database> {
       idle_in_transaction_session_timeout: config.postgresStatementTimeoutMs * 2,
     },
   });
+  // postgres.js 3.x retries a prepared query the server refused (0A000 after a
+  // migration changed its result type, 26000 when the statement is gone) with
+  // its parameters already serialised: `true` is stored as `false`, bytea as the
+  // hex of its hex (porsager/postgres#1197). `@oxy.so/db` guards the clients it
+  // opens; this pool is a bare `postgres()`, so it is guarded here. The guard
+  // sits on postgres.js's `Query` class, so it covers every client this process
+  // builds from the same copy.
+  guardRetriedParameters(instance);
 
   // postgres.js connects lazily, so constructing the pool proves nothing. Issue
   // a real round trip here so an unreachable or misconfigured database fails at

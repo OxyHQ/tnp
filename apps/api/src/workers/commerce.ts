@@ -12,6 +12,7 @@
  * it expires and is then reconciled by the next worker, never re-executed.
  */
 
+import { guardRetriedParameters } from '@oxy.so/db';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { and, eq, isNull, lt, or, sql } from 'drizzle-orm';
 import postgres from 'postgres';
@@ -97,6 +98,8 @@ async function main(): Promise<void> {
     idle_timeout: 30,
     connect_timeout: 10,
   });
+  // Its own process, so its own guard: see `connectPostgres()` in db/postgres.ts.
+  guardRetriedParameters(client);
   const db: Database = drizzle(client, { schema, casing: DATABASE_CASING });
   await client`select 1`;
 
