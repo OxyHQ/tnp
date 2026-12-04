@@ -182,15 +182,22 @@ export function renderShell(template: string): string {
 
 /** A plain document with the site's styles and no app: nothing to mount on a missing page. */
 export function renderNotFound(template: string): string {
-  let html = renderShell(template);
-  html = swap(html, /<title>[^<]*<\/title>/, '<title>Page not found — TNP</title>');
-  html = swap(html, /<meta name="description"[^>]*>/, '<meta name="robots" content="noindex" />');
-  html = html.replace(/<script\b[\s\S]*?<\/script>/g, '');
-  html = html.replace(/<link rel="modulepreload"[^>]*>/g, '');
-  return withRoot(
-    html,
-    `<main class="mx-auto max-w-[600px] px-4 py-16 font-mono text-sm"><h1 class="mb-6 text-3xl">404 — Page not found</h1>${nav()}</main>`,
-  );
+  const styles = template.match(/<link rel="stylesheet"[^>]*>/g) ?? [];
+  return `<!doctype html>
+<html lang="en" class="dark" style="color-scheme: dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <title>Page not found — TNP</title>
+    ${styles.join('')}
+  </head>
+  <body class="bg-black text-[#ededef] font-sans antialiased">
+    <main class="mx-auto max-w-[600px] px-4 py-16 font-mono text-sm"><h1 class="mb-6 text-3xl">404 — Page not found</h1>${nav()}</main>
+  </body>
+</html>
+`;
 }
 
 if (import.meta.main) {
