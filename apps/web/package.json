@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && bun run build:edge",
+    "build": "vite build && bun scripts/prerender.ts && bun run build:edge",
     "typecheck": "tsc -b",
     "test": "bun test ./tests ../../scripts/web-worker.test.ts",
     "preview": "vite preview",

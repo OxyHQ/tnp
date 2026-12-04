@@ -1,5 +1,17 @@
 User-agent: *
 Allow: /
 Disallow: /dashboard
+Disallow: /service-nodes
+Disallow: /services/domains/
+
+# Training crawlers
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: meta-externalagent
+Disallow: /
 
 Sitemap: https://tnp.network/sitemap.xml

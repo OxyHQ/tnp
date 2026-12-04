@@ -31,6 +31,14 @@ if (!rootElement) {
   throw new Error('Root element #root not found in document');
 }
 
+// The served HTML carries these for readers that run no script. Every page sets
+// its own, and React appends rather than replaces, so drop the served ones.
+for (const tag of document.head.querySelectorAll(
+  'meta[name="description"], link[rel="canonical"], meta[property="og:url"]',
+)) {
+  tag.remove();
+}
+
 createRoot(rootElement).render(
   <StrictMode>
     <BloomThemeProvider mode="dark" seed={TNP_SEED}>
