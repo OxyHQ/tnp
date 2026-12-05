@@ -39,10 +39,7 @@ describe('seo prerender hide style', () => {
     const template = readTemplate();
     const { PAGES, renderPage, renderShell } = await import('../scripts/prerender');
 
-    for (const html of [
-      renderShell(template),
-      ...PAGES.map((p) => renderPage(template, p)),
-    ]) {
+    for (const html of [renderShell(template), ...PAGES.map((p) => renderPage(template, p))]) {
       // The only `#root` rule is the inline style attribute (not a CSS selector).
       const rootRuleMatches = [...html.matchAll(/\b#root\s*\{/g)].length;
       expect(rootRuleMatches).toBe(0);
@@ -73,9 +70,9 @@ describe('seo prerender hide style', () => {
     expect(notFound).not.toContain('id="seo-prerender-hide"');
   });
 
-  test('rendered HTML still contains prerender content inside #root', () => {
+  test('rendered HTML still contains prerender content inside #root', async () => {
     const template = readTemplate();
-    const { PAGES } = require('../scripts/prerender');
+    const { PAGES } = await import('../scripts/prerender');
     const html = renderPage(template, PAGES[0]);
     // #root exists (React's mount target)
     expect(html).toContain('<div id="root">');
