@@ -84,9 +84,12 @@ describe('seo prerender hide style', () => {
     const html = renderPage(template, PAGES[0]);
     // #root exists (React's mount target)
     expect(html).toContain('<div id="root">');
-    // data-seo-prerender div is inside #root
-    const rootIdx = html.indexOf('<div id="root">');
-    const wrapperIdx = html.indexOf('data-seo-prerender');
+    // The wrapper div is inside #root: find the body, then confirm the wrapper
+    // appears after the root element (not just anywhere — the CSS selector
+    // in <head> shares the attribute name but comes before the body).
+    const bodyStart = html.indexOf('<body');
+    const rootIdx = html.indexOf('<div id="root">', bodyStart);
+    const wrapperIdx = html.indexOf('data-seo-prerender', rootIdx);
     expect(wrapperIdx).toBeGreaterThan(rootIdx);
     // Prerender text still present
     expect(html).toContain(PAGES[0].h1);
