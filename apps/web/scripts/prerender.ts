@@ -136,6 +136,16 @@ function swap(html: string, pattern: RegExp, replacement: string): string {
 const metaTag = (attribute: 'name' | 'property', key: string, value: string) =>
   `<meta ${attribute}="${key}" content="${escapeHtml(value)}" />`;
 
+/**
+ * Hides prerendered SEO content from JS-enabled browsers.  React mounts inside
+ * `#root` and replaces it; without this rule the user sees a flash of the SEO
+ * markup.  The `<noscript>` variant restores visibility for crawlers that render
+ * without JS.  Safe with the existing CSP (`style-src 'self' 'unsafe-inline'`).
+ */
+const prerenderHideStyle =
+  '<style id="seo-prerender-hide">#root{display:none!important}</style>' +
+  '<noscript><style>#root{display:flex!important}</style></noscript>';
+
 const withRoot = (html: string, content: string) =>
   swap(html, /<div id="root"><\/div>/, `<div id="root">${content}</div>`);
 
@@ -167,7 +177,9 @@ export function renderPage(template: string, page: Page): string {
       metaTag('name', 'twitter:description', page.description),
     ],
   ];
-  const html = heads.reduce((out, [pattern, tag]) => swap(out, pattern, tag), template);
+  let html = heads.reduce((out, [pattern, tag]) => swap(out, pattern, tag), template);
+  // Hide prerendered SEO content in JS-enabled browsers; noscript restores it.
+  html = html.replace(/<\/head>/, `${prerenderHideStyle}\n  </head>`);
   return withRoot(
     html,
     `<main class="mx-auto max-w-[600px] px-4 py-16 font-mono text-sm">${nav()}<h1 class="my-6 text-3xl">${escapeHtml(page.h1)}</h1>${page.body.map(renderBlock).join('')}</main>`,
