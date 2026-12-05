@@ -88,7 +88,7 @@ export default function Register() {
     return (
       <div className="mx-auto max-w-[1200px] px-4 py-24 text-center lg:px-6">
         <Helmet>
-          <title>{t('register:meta.title')} — TNP</title>
+          <title>{`${t('register:meta.title')} — TNP`}</title>
           <meta name="description" content={t('register:meta.description')} />
           <link rel="canonical" href="https://tnp.network/register" />
           <meta property="og:title" content={`${t('register:meta.title')} — TNP`} />
@@ -113,7 +113,7 @@ export default function Register() {
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-16 lg:px-6">
       <Helmet>
-        <title>{t('register:meta.title')} — TNP</title>
+        <title>{`${t('register:meta.title')} — TNP`}</title>
         <meta name="description" content={t('register:meta.descriptionForm')} />
       </Helmet>
       <h1 className="mb-8 font-pixel text-xl text-primary-text">{t('register:title')}</h1>

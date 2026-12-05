@@ -66,7 +66,7 @@ export default function Explore() {
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-16 lg:px-6">
       <Helmet>
-        <title>{t('explore:meta.title')} — TNP</title>
+        <title>{`${t('explore:meta.title')} — TNP`}</title>
         <meta name="description" content={t('explore:meta.description')} />
         <link rel="canonical" href="https://tnp.network/explore" />
         <meta property="og:title" content={`${t('explore:meta.title')} — TNP`} />

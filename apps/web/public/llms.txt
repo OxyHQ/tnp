@@ -1,0 +1,24 @@
+# TNP — The Network Protocol
+
+> Your internet. Your rules. Register domains on The Network Protocol — outside ICANN, linked to your Oxy identity.
+
+TNP is an alternative namespace that runs on top of the existing internet. Domains are tied to your Oxy account: register them, manage DNS records, publish services and propose new TLDs. TNP only registers names under its own TLDs, such as .ox.
+
+## What to know
+
+- Public DNS keeps working: a public name resolves identically with TNP installed and without it.
+- The TNP client only intercepts TNP domains; your regular DNS stays unchanged.
+- TNP does not provide anonymity. It provides single-hop encrypted transport plus name resolution.
+
+## Pages
+
+- [Home](https://tnp.network/): what The Network Protocol is
+- [Explore](https://tnp.network/explore): TLDs and recently registered domains
+- [All domains](https://tnp.network/domains): the public domain directory
+- [Register a domain](https://tnp.network/register): claim a name with your Oxy account
+- [Propose a TLD](https://tnp.network/propose): suggest a TLD and vote on proposals
+- [Install](https://tnp.network/install): set up the client or forward .ox to the TNP resolver
+
+## Source
+
+- [GitHub repository](https://github.com/OxyHQ/tnp): code, architecture docs and current status
