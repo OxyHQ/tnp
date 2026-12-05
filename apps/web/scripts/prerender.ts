@@ -138,16 +138,21 @@ const metaTag = (attribute: 'name' | 'property', key: string, value: string) =>
 
 /**
  * Hides prerendered SEO content from JS-enabled browsers.  React mounts inside
- * `#root` and replaces it; without this rule the user sees a flash of the SEO
- * markup.  The `<noscript>` variant restores visibility for crawlers that render
- * without JS.  Safe with the existing CSP (`style-src 'self' 'unsafe-inline'`).
+ * `#root` and replaces its children; the wrapper div carries `data-seo-prerender`
+ * so the CSS targets only the wrapper, not the mount point itself.  The
+ * `<noscript>` variant restores visibility for crawlers that render without JS.
+ * Safe with the existing CSP (`style-src 'self' 'unsafe-inline'`).
  */
 const prerenderHideStyle =
-  '<style id="seo-prerender-hide">#root{display:none!important}</style>' +
-  '<noscript><style>#root{display:flex!important}</style></noscript>';
+  '<style id="seo-prerender-hide">[data-seo-prerender]{display:none!important}</style>' +
+  '<noscript><style>[data-seo-prerender]{display:flex!important}</style></noscript>';
 
 const withRoot = (html: string, content: string) =>
-  swap(html, /<div id="root"><\/div>/, `<div id="root">${content}</div>`);
+  swap(
+    html,
+    /<div id="root"><\/div>/,
+    `<div id="root"><div data-seo-prerender>${content}</div></div>`,
+  );
 
 const nav = () =>
   `<nav class="flex flex-wrap gap-4">${LINKS.map(([href, label]) => `<a href="${href}">${escapeHtml(label)}</a>`).join(' ')}</nav>`;
