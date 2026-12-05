@@ -37,13 +37,21 @@ describe('seo prerender hide style', () => {
 
   test('the hide style targets [data-seo-prerender], NOT #root', async () => {
     const template = readTemplate();
-    const { PAGES, renderPage, renderShell } = await import('../scripts/prerender');
+    const { PAGES, renderPage, renderShell, renderNotFound } = await import('../scripts/prerender');
 
-    for (const html of [renderShell(template), ...PAGES.map((p) => renderPage(template, p))]) {
-      // The only `#root` rule is the inline style attribute (not a CSS selector).
+    // No HTML — shell, prerendered pages, or 404 — should have a #root CSS selector rule.
+    for (const html of [
+      renderShell(template),
+      ...PAGES.map((p) => renderPage(template, p)),
+      renderNotFound(template),
+    ]) {
       const rootRuleMatches = [...html.matchAll(/\b#root\s*\{/g)].length;
       expect(rootRuleMatches).toBe(0);
-      // Every prerendered page (not shell) carries the data-seo-prerender hide style.
+    }
+
+    // Every prerendered page carries the data-seo-prerender hide style.
+    for (const page of PAGES) {
+      const html = renderPage(template, page);
       expect(html).toContain('[data-seo-prerender]{display:none!important}');
     }
   });
