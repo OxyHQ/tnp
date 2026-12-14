@@ -38,12 +38,7 @@ import {
 import { PinStore } from './pins';
 
 export type OverlayRefusal =
-  | 'not-native'
-  | 'no-overlay'
-  | 'malformed'
-  | 'pin-mismatch'
-  | 'bad-chain'
-  | 'bad-binding';
+  'not-native' | 'no-overlay' | 'malformed' | 'pin-mismatch' | 'bad-chain' | 'bad-binding';
 
 export class OverlayVerificationError extends Error {
   constructor(

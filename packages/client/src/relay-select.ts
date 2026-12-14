@@ -81,8 +81,7 @@ export async function selectAutomaticRelays(
 }
 
 export type ExplicitRelay =
-  | { ok: true; candidate: RelayCandidate; warning: string | null }
-  | { ok: false; message: string };
+  { ok: true; candidate: RelayCandidate; warning: string | null } | { ok: false; message: string };
 
 /**
  * Resolve `--relay <url>` (and optional `--relay-key <base64>`) against the

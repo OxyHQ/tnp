@@ -166,8 +166,7 @@ export interface DirectoryRelayEntry {
 }
 
 type Verdict =
-  | { ok: true; directory: VerifiedRelayDirectory }
-  | { ok: false; reason: RelayDirectoryFailure };
+  { ok: true; directory: VerifiedRelayDirectory } | { ok: false; reason: RelayDirectoryFailure };
 
 export class RelayDirectoryClient {
   private held: { directory: VerifiedRelayDirectory; fetchedAt: number } | null = null;

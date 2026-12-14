@@ -346,16 +346,10 @@ export interface VerifiedRelayDirectory {
 }
 
 export type DirectoryRejection =
-  | 'malformed'
-  | 'oversized'
-  | 'bad-signature'
-  | 'not-yet-valid'
-  | 'expired'
-  | 'rolled-back';
+  'malformed' | 'oversized' | 'bad-signature' | 'not-yet-valid' | 'expired' | 'rolled-back';
 
 export type VerifyDirectoryResult =
-  | { ok: true; directory: VerifiedRelayDirectory }
-  | { ok: false; reason: DirectoryRejection };
+  { ok: true; directory: VerifiedRelayDirectory } | { ok: false; reason: DirectoryRejection };
 
 export interface VerifyDirectoryOptions {
   /** Pinned directory signing keys (current, and the next one during a rotation). */

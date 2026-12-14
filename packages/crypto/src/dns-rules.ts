@@ -98,11 +98,7 @@ export interface RulesEnvelope {
 }
 
 export type RulesEnvelopeErrorCode =
-  | 'malformed'
-  | 'wrong-passphrase'
-  | 'tampered'
-  | 'rollback'
-  | 'too-large';
+  'malformed' | 'wrong-passphrase' | 'tampered' | 'rollback' | 'too-large';
 
 /** Every refusal in this module. The message never echoes key material or rule contents. */
 export class RulesEnvelopeError extends Error {

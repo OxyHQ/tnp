@@ -85,9 +85,7 @@ const TCP_SESSION_DEADLINE_MS = 30_000;
  * this type", and then sent NXDOMAIN for both.
  */
 type NativeResult =
-  | { kind: 'answers'; records: DnsAnswer[] }
-  | { kind: 'nodata' }
-  | { kind: 'nxdomain' };
+  { kind: 'answers'; records: DnsAnswer[] } | { kind: 'nodata' } | { kind: 'nxdomain' };
 
 /** Most overlay blocks kept for the SOCKS proxy. */
 const MAX_OVERLAY_CACHE = 1024;

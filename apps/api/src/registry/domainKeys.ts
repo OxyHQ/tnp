@@ -158,8 +158,7 @@ export async function tombstoneDomainKey(tx: Executor, domainId: string): Promis
 }
 
 export type RegisterDomainKeyResult =
-  | { status: 200 | 201; record: DomainKeyRecord }
-  | { status: 400 | 403 | 404 | 409; error: string };
+  { status: 200 | 201; record: DomainKeyRecord } | { status: 400 | 403 | 404 | 409; error: string };
 
 const REQUIRES_ROTATION =
   'A different domain key requires a rotation statement signed by the current key';

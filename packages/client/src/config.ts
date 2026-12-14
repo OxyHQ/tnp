@@ -9,8 +9,7 @@ import { windowsProgramData } from './windows-paths';
 import { parseSourceList } from './dns/rate-limit';
 
 export type RateLimitExemptResult =
-  | { ok: true; entries: string[]; warning?: string }
-  | { ok: false; error: string };
+  { ok: true; entries: string[]; warning?: string } | { ok: false; error: string };
 
 /**
  * The public resolver's `TNP_DNS_RATE_LIMIT_EXEMPT` (read by apps/dns-server,

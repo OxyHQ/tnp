@@ -130,9 +130,7 @@ export async function listProvenCommunityRelays(db: Executor): Promise<Community
 }
 
 export type RegisterRelayOutcome =
-  | { status: 'ok'; registration: RelayRegistration }
-  | { status: 'taken' }
-  | { status: 'cap' };
+  { status: 'ok'; registration: RelayRegistration } | { status: 'taken' } | { status: 'cap' };
 
 /**
  * Register or re-register a relay.

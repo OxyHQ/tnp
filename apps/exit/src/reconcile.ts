@@ -18,8 +18,7 @@ const PREFIX_RE = /^[0-9a-f.:]+\/[0-9]{1,3}$/;
 export const PEERS_PER_COMMAND = 100;
 
 export type PeerChange =
-  | { kind: 'set'; publicKey: string; allowedIps: string[] }
-  | { kind: 'remove'; publicKey: string };
+  { kind: 'set'; publicKey: string; allowedIps: string[] } | { kind: 'remove'; publicKey: string };
 
 /** Actual peers: public key → its allowed IPs, sorted. */
 export type ActualPeers = Map<string, string[]>;

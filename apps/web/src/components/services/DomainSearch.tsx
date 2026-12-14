@@ -33,9 +33,7 @@ type SearchState =
   | { kind: 'error'; message: string };
 
 type QuoteState =
-  | { kind: 'pending' }
-  | { kind: 'ready'; quote: QuoteDto }
-  | { kind: 'error'; message: string };
+  { kind: 'pending' } | { kind: 'ready'; quote: QuoteDto } | { kind: 'error'; message: string };
 
 /**
  * Public-domain availability search, with a quote for names that are

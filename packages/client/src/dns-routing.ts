@@ -276,11 +276,7 @@ export function powershellCommand(
 // ---------------------------------------------------------------------------
 
 export type RoutingMechanism =
-  | 'dns-delegate'
-  | 'resolved-link'
-  | 'macos-resolver'
-  | 'windows-nrpt'
-  | 'none';
+  'dns-delegate' | 'resolved-link' | 'macos-resolver' | 'windows-nrpt' | 'none';
 
 export interface RoutingState {
   version: 1;
