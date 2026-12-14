@@ -7,6 +7,7 @@
  * the services layer (`bun run validate:boundaries`).
  */
 
+import { readFileSync } from 'node:fs';
 import { isIP } from 'node:net';
 import { createOxyCors } from '@oxy.so/core/server';
 import express, {
@@ -35,6 +36,12 @@ import relaysRouter from './routes/relays.js';
 import tldsRouter from './routes/tlds.js';
 import { isValidHostname } from './utils/hostname.js';
 import { logError } from './utils/logError.js';
+
+/**
+ * This origin's crawler policy: `apps/web/public/robots.txt` without the two
+ * lines that name the web app's own pages. `app.test.ts` holds the two together.
+ */
+const ROBOTS_TXT = readFileSync(new URL('./robots.txt', import.meta.url), 'utf8');
 
 export interface AppOptions {
   /** `/services`, built by `index.ts` from the services layer. */
@@ -105,6 +112,10 @@ export function createApp(options: AppOptions): express.Express {
   });
 
   // Public routes -- no auth needed at all
+  app.get('/robots.txt', (_req, res) => {
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.type('text/plain').send(ROBOTS_TXT);
+  });
   app.use('/dns', dnsRouter);
   app.use('/client', clientRouter);
   app.use('/health', createHealthRouter());

@@ -4,6 +4,7 @@
  */
 
 import { afterAll, describe, expect, spyOn, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
 import type { Server } from 'node:http';
 import type { NextFunction, Request, RequestHandler, Response as ExpressResponse } from 'express';
 import type { OxyAuthRequest } from '@oxy.so/core/server';
@@ -128,6 +129,42 @@ describe('security headers', () => {
     const html = await res.text();
     expect(html).toContain('<h1>nate.ox</h1>');
     expect(html).not.toContain('<script');
+  });
+});
+
+describe('robots.txt', () => {
+  test('anyone gets the crawler policy as plain text, on any host and by HEAD', async () => {
+    const base = await serve({
+      loadParkingFacts: async () => ({
+        kind: 'native',
+        fqdn: 'nate.ox',
+        tldCustom: true,
+        domain: null,
+      }),
+    });
+    for (const host of ['api.tnp.network', 'get.tnp.network', 'nate.ox']) {
+      const res = await fetch(`${base}/robots.txt`, { headers: { Host: host } });
+      expect(res.status).toBe(200);
+      expect(res.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+      const body = await res.text();
+      expect(body).toContain(
+        'User-agent: *\nContent-Signal: search=yes,ai-train=no,use=reference\nAllow: /\n',
+      );
+      expect(body).toContain('User-agent: GPTBot\nDisallow: /\n');
+      expect(body).toContain('User-agent: Google-Extended\nAllow: /\n');
+      expect(body).not.toContain('Baiduspider');
+      expect(body).not.toContain('PetalBot');
+    }
+    const head = await fetch(`${base}/robots.txt`, { method: 'HEAD' });
+    expect(head.status).toBe(200);
+    expect(head.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+  });
+
+  test("it is the web app's policy without the lines naming the web app's pages", async () => {
+    const base = await serve();
+    const web = readFileSync(new URL('../../web/public/robots.txt', import.meta.url), 'utf8');
+    const shared = web.replace('Disallow: /dashboard\n', '').replace(/\nSitemap: .*\n$/, '');
+    expect(await (await fetch(`${base}/robots.txt`)).text()).toBe(shared);
   });
 });
 
