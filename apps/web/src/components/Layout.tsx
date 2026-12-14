@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
+import { LEGAL_LINKS } from '../lib/legalLinks';
 
 const NAV_LINKS = [
   { key: 'nav.explore', href: '/explore' },
@@ -209,18 +210,15 @@ export default function Layout() {
                 {t('footer.legal')}
               </p>
               <div className="space-y-2.5 font-mono text-sm">
-                <a
-                  href="https://oxy.so/privacy"
-                  className="block text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  {t('footer.privacy')}
-                </a>
-                <a
-                  href="https://oxy.so/terms"
-                  className="block text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  {t('footer.terms')}
-                </a>
+                {LEGAL_LINKS.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    className="block text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    {t(link.labelKey)}
+                  </a>
+                ))}
               </div>
             </div>
           </div>
