@@ -24,7 +24,7 @@ export default function Services() {
   return (
     <div className="mx-auto max-w-[1200px] space-y-10 px-4 py-16 lg:px-6">
       <Helmet>
-        <title>{t('meta.title')} — TNP</title>
+        <title>{`${t('meta.title')} — TNP`}</title>
         <meta name="description" content={t('meta.description')} />
       </Helmet>
 
