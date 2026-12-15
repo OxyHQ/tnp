@@ -246,8 +246,7 @@ export async function searchPublicDomains(
 }
 
 export type DomainSettingsOutcome =
-  | { ok: true; domain: DomainRow }
-  | { ok: false; status: 403 | 404; error: string };
+  { ok: true; domain: DomainRow } | { ok: false; status: 403 | 404; error: string };
 
 /** Apply the owner's settings to a name. The ownership check is in the UPDATE. */
 export async function updateDomainSettings(

@@ -67,9 +67,7 @@ export type GrantPurposeValue = (typeof GrantPurpose)[keyof typeof GrantPurpose]
 
 /** Purposes that speak for a specific name and therefore MUST carry a scope. */
 export type ScopedPurpose =
-  | typeof GrantPurpose.SERVICE_NODE
-  | typeof GrantPurpose.DOMAIN_RECORDS
-  | typeof GrantPurpose.RELAY;
+  typeof GrantPurpose.SERVICE_NODE | typeof GrantPurpose.DOMAIN_RECORDS | typeof GrantPurpose.RELAY;
 
 /** Purposes that need no scope (a scope may still narrow them). */
 export type UnscopedPurpose = typeof GrantPurpose.DELEGATE | typeof GrantPurpose.CLIENT;

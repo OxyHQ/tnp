@@ -95,8 +95,7 @@ export interface DnsRecordParseError {
 }
 
 export type DnsRecordParseResult<T> =
-  | { readonly ok: true; readonly value: T }
-  | DnsRecordParseError;
+  { readonly ok: true; readonly value: T } | DnsRecordParseError;
 
 function fail(field: DnsRecordField, code: DnsRecordErrorCode, error: string): DnsRecordParseError {
   return { ok: false, field, code, error };

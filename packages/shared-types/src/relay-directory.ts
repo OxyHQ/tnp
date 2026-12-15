@@ -95,8 +95,7 @@ export interface VerifySignedRelayDirectoryOptions {
 export type RelayDirectoryFailure = DirectoryRejection | 'bad-endpoint';
 
 export type SignedRelayDirectoryResult =
-  | { ok: true; directory: VerifiedRelayDirectory }
-  | { ok: false; reason: RelayDirectoryFailure };
+  { ok: true; directory: VerifiedRelayDirectory } | { ok: false; reason: RelayDirectoryFailure };
 
 /**
  * Verify a directory against the pinned keys, then the endpoint policy: every

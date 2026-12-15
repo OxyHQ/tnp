@@ -27,11 +27,7 @@ export interface ServicesStatus {
 }
 
 export type PublicAvailabilityStatus =
-  | 'available'
-  | 'unavailable'
-  | 'unknown'
-  | 'unsupported'
-  | 'invalid';
+  'available' | 'unavailable' | 'unknown' | 'unsupported' | 'invalid';
 
 export interface PublicAvailability {
   input: string;
@@ -76,12 +72,7 @@ export type PublicDomainLifecycleDto =
   | 'unknown';
 
 export type OperationStatusDto =
-  | 'queued'
-  | 'running'
-  | 'succeeded'
-  | 'failed'
-  | 'unknown'
-  | 'manual_review';
+  'queued' | 'running' | 'succeeded' | 'failed' | 'unknown' | 'manual_review';
 
 /** Owner view. Contacts are never included. */
 export interface OwnedPublicDomain {

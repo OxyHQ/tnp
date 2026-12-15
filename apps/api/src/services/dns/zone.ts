@@ -68,8 +68,7 @@ export function hashZone(zone: Zone): string {
 }
 
 export type MergeResult =
-  | { readonly ok: true; readonly zone: Zone }
-  | { readonly ok: false; readonly error: string };
+  { readonly ok: true; readonly zone: Zone } | { readonly ok: false; readonly error: string };
 
 /**
  * Apply `changes` to the complete remote zone.

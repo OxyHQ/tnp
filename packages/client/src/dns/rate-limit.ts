@@ -133,8 +133,7 @@ function addressValue(address: string): { v6: boolean; value: bigint } | null {
 }
 
 export type SourceListResult =
-  | { ok: true; prefixes: readonly Prefix[] }
-  | { ok: false; invalid: string[] };
+  { ok: true; prefixes: readonly Prefix[] } | { ok: false; invalid: string[] };
 
 /**
  * Parse a list of IP addresses and CIDR prefixes, strictly: every entry must

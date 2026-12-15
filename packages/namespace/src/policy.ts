@@ -156,8 +156,7 @@ export function classifyName(name: string, nativeTlds: Iterable<string>): Namesp
 
 /** Why a TLD may not be registered as a TNP-native TLD. */
 export type TldRejection =
-  | { reason: 'reserved'; detail: string }
-  | { reason: 'syntax'; detail: string };
+  { reason: 'reserved'; detail: string } | { reason: 'syntax'; detail: string };
 
 export type TldValidation = { ok: true; tld: string } | ({ ok: false } & TldRejection);
 

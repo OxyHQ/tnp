@@ -335,9 +335,7 @@ export const RecordType = {
 } as const;
 
 export type OpenedRecord =
-  | { type: 'data'; plaintext: Uint8Array }
-  | { type: 'close' }
-  | { type: 'key-update' };
+  { type: 'data'; plaintext: Uint8Array } | { type: 'close' } | { type: 'key-update' };
 
 /**
  * The frame fields a sealed record is bound to. A decoded `Frame` satisfies

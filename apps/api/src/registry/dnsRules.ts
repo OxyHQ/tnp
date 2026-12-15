@@ -44,8 +44,7 @@ export async function getDnsRuleSet(
 }
 
 export type PutDnsRuleSetResult =
-  | { ok: true; record: DnsRulesRecord }
-  | { ok: false; currentVersion: number };
+  { ok: true; record: DnsRulesRecord } | { ok: false; currentVersion: number };
 
 /**
  * Store `envelope` if its version is exactly the stored version plus one, or

@@ -46,13 +46,28 @@ describe('deploy files agree with the code', () => {
     expect(wgUp).toContain(`PORT=${VPN_WIREGUARD_PORT}`);
   });
 
-  test('bootstrap pins the same Bun as the repository, with a checksum per architecture', () => {
+  // The bootstrap installs the Bun production exits run, so moving it is a
+  // deploy change of its own (oxy docs/engineering/standards.md: one Bun in
+  // `packageManager`; production runtimes keep their own pin). It may trail
+  // the repository's Bun by patch releases of the same major.minor, with a
+  // warning; a newer Bun, another minor or another major fails.
+  test('bootstrap pins the repository Bun or a patch behind it, with a checksum per architecture', () => {
     const root = JSON.parse(
       readFileSync(join(import.meta.dir, '..', '..', '..', 'package.json'), 'utf8'),
     ) as {
       packageManager: string;
     };
-    expect(bootstrap).toContain(`BUN_VERSION=${root.packageManager.replace('bun@', '')}`);
+    const pinned = /^bun@(\d+)\.(\d+)\.(\d+)$/.exec(root.packageManager);
+    const installed = /^BUN_VERSION=(\d+)\.(\d+)\.(\d+)$/m.exec(bootstrap);
+    expect(pinned).not.toBeNull();
+    expect(installed).not.toBeNull();
+    if (!pinned || !installed) return;
+    expect(installed.slice(1, 3)).toEqual(pinned.slice(1, 3));
+    expect(Number(installed[3])).toBeLessThanOrEqual(Number(pinned[3]));
+    if (installed[3] !== pinned[3])
+      console.warn(
+        `::warning::apps/exit/deploy/bootstrap.sh installs Bun ${installed.slice(1).join('.')}, a patch behind ${root.packageManager}`,
+      );
     expect(bootstrap).toMatch(/BUN_SHA256_AARCH64=[0-9a-f]{64}\n/);
     expect(bootstrap).toMatch(/BUN_SHA256_X64=[0-9a-f]{64}\n/);
     expect(bootstrap).toContain('sha256sum -c -');

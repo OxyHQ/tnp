@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "license": "SEE LICENSE IN LICENSE",
   "private": true,
-  "packageManager": "bun@1.4.3",
+  "packageManager": "bun@1.4.5",
   "workspaces": [
     "apps/*",
     "packages/*"
@@ -24,7 +24,8 @@
     "doctor:oxy": "oxy-doctor --ci",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
-    "format": "biome format --write ."
+    "format": "biome format --write .",
+    "check": "bun run lint && bun run i18n:check && bun run doctor:oxy && bun run typecheck && bun run --cwd apps/api db:check-locks && bun run validate:agents-md && bun run validate:boundaries && bun run test"
   },
   "release-it": {
     "git": {
@@ -41,8 +42,8 @@
     }
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.15",
-    "@oxy.so/doctor": "1.10.1",
+    "@biomejs/biome": "2.6.11",
+    "@oxy.so/doctor": "1.11.1",
     "release-it": "^20.2.1"
   },
   "overrides": {
