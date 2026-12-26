@@ -63,6 +63,120 @@ test(`${entry}: asset failures propagate the original error`, async () => {
   ).rejects.toBe(error);
 });
 
+/** Ask the worker for `path` when Pages has no file for it. */
+async function visit(path: string) {
+  const worker = await loadWorker();
+  const requested: string[] = [];
+  const result = await worker.fetch(new Request(`https://tnp.network${path}`), {
+    ASSETS: {
+      fetch: async (input) => {
+        const { pathname } = new URL(input instanceof Request ? input.url : input.href);
+        requested.push(pathname);
+        const found = pathname === '/app-shell' || pathname === '/404';
+        return new Response(found ? pathname : 'missing', {
+          status: found ? 200 : 404,
+          headers: { 'Content-Type': 'text/html; charset=utf-8' },
+        });
+      },
+    },
+  });
+  return { result, requested };
+}
+
+describe(`${entry}: routes and 404s`, () => {
+  test.each([
+    '/nope',
+    '/llms-full.txt',
+    '/sitemap_index.xml',
+    '/assets/gone.js',
+    '/d',
+    '/d/a/b',
+    '/explore/nope',
+    '/app-shell',
+    '/404',
+  ])('%s is a 404', async (path) => {
+    const { SITE_SECURITY_HEADERS } = await loadHeaders();
+    const { result } = await visit(path);
+    expect(result.status).toBe(404);
+    expectSiteHeaders(result, SITE_SECURITY_HEADERS);
+  });
+
+  test.each(['/network', '/services', '/explore/', '/d/yourname.ox'])(
+    '%s gets the shell, indexable',
+    async (path) => {
+      const { result } = await visit(path);
+      expect(result.status).toBe(200);
+      expect(result.headers.get('X-Robots-Tag')).toBeNull();
+    },
+  );
+
+  test.each([
+    '/dashboard',
+    '/dashboard/vpn',
+    '/service-nodes',
+    '/services/domains/1',
+    '/park/a.ox',
+  ])('%s gets the shell, noindex', async (path) => {
+    const { result } = await visit(path);
+    expect(result.status).toBe(200);
+    expect(result.headers.get('X-Robots-Tag')).toBe('noindex');
+  });
+
+  test('the route list is exactly what the router declares', async () => {
+    const { PUBLIC_ROUTES, NOINDEX_ROUTES } = await import('../apps/web/worker/routes.js');
+    const declared = [...read('apps/web/src/App.tsx').matchAll(/<Route\s+path="([^"]+)"/g)].map(
+      (match) => match[1] ?? '',
+    );
+    expect([...PUBLIC_ROUTES, ...NOINDEX_ROUTES].sort()).toEqual(declared.sort());
+  });
+});
+
+describe('prerendered documents', () => {
+  const load = () => import('../apps/web/scripts/prerender');
+  const template = () => read('apps/web/index.html');
+  const tag = (html: string, pattern: RegExp) => html.match(pattern)?.[1];
+
+  test('one page per sitemap URL, each with one h1 and its own head', async () => {
+    const { PAGES, renderPage } = await load();
+    const sitemap = read('apps/web/public/sitemap.xml');
+    const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+    expect(sitemap.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)).toHaveLength(locations.length);
+
+    const documents = PAGES.map((page) => renderPage(template(), page));
+    const canonicals = documents.map((html) => tag(html, /rel="canonical" href="([^"]+)"/));
+    expect(canonicals).toEqual(locations);
+    for (const pattern of [/<title>([^<]+)</, /name="description" content="([^"]+)"/]) {
+      expect(new Set(documents.map((html) => tag(html, pattern))).size).toBe(documents.length);
+    }
+    for (const [i, html] of documents.entries()) {
+      expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+      expect(tag(html, /property="og:url" content="([^"]+)"/)).toBe(canonicals[i]);
+    }
+  });
+
+  test('the home page keeps its head and has at least 150 words', async () => {
+    const { PAGES, renderPage } = await load();
+    const home = PAGES[0];
+    if (!home) throw new Error('no home page');
+    const html = renderPage(template(), home);
+    for (const line of [/<title>[^<]*<\/title>/, /<meta name="description"[^>]*>/]) {
+      expect(html.match(line)?.[0]).toBe(template().match(line)?.[0]);
+    }
+    const root = html.slice(html.indexOf('<div id="root">'), html.indexOf('</main>'));
+    const words = root.replace(/<[^>]+>/g, ' ').match(/[A-Za-z0-9]+/g) ?? [];
+    expect(words.length).toBeGreaterThanOrEqual(150);
+  });
+
+  test('the shell names no canonical; the 404 page runs no script', async () => {
+    const { renderShell, renderNotFound } = await load();
+    expect(renderShell(template())).not.toContain('rel="canonical"');
+    const missing = renderNotFound(template());
+    expect(missing).toContain('<meta name="robots" content="noindex" />');
+    expect(missing).not.toContain('<script');
+    expect(missing).not.toContain('rel="canonical"');
+  });
+});
+
 describe(`${entry}: security headers on tnp.network`, () => {
   test('every asset response carries the full site header set', async () => {
     const worker = await loadWorker();
@@ -90,26 +204,15 @@ describe(`${entry}: security headers on tnp.network`, () => {
     expect(await result.text()).toBe('<!doctype html>');
   });
 
-  test('the worker-built SPA fallback carries the same headers', async () => {
-    const worker = await loadWorker();
+  test('the worker-built app shell carries the same headers', async () => {
     const { SITE_SECURITY_HEADERS } = await loadHeaders();
-    const requested: string[] = [];
-    const result = await worker.fetch(new Request('https://tnp.network/domains/abc'), {
-      ASSETS: {
-        fetch: async (input) => {
-          const url = input instanceof Request ? input.url : input.href;
-          requested.push(new URL(url).pathname);
-          return url.endsWith('/index.html')
-            ? new Response('index', { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
-            : new Response('missing', { status: 404 });
-        },
-      },
-    });
-    expect(requested).toEqual(['/domains/abc', '/index.html']);
+    const { result, requested } = await visit('/d/yourname.ox');
+    expect(requested).toEqual(['/d/yourname.ox', '/app-shell']);
     expect(result.status).toBe(200);
     expect(result.headers.get('Content-Type')).toBe('text/html; charset=utf-8');
+    expect(result.headers.get('X-Robots-Tag')).toBeNull();
     expectSiteHeaders(result, SITE_SECURITY_HEADERS);
-    expect(await result.text()).toBe('index');
+    expect(await result.text()).toBe('/app-shell');
   });
 
   test('a policy already on the asset is replaced, never doubled', async () => {
@@ -252,4 +355,13 @@ describe('Pages deploy uses the locked wrangler', () => {
     }
     expect(workflow).not.toMatch(/^\s*(-\s*)?uses:\s*cloudflare\/wrangler-action/m);
   });
+});
+
+// React 19 renders an empty <title> when it is given more than one child.
+test('every page title is a single expression', () => {
+  for (const file of new Bun.Glob('apps/web/src/pages/*.tsx').scanSync(repo)) {
+    for (const [, children] of read(file).matchAll(/<title>([\s\S]*?)<\/title>/g)) {
+      expect(`${file}: ${children}`).toMatch(/: \{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}$/);
+    }
+  }
 });

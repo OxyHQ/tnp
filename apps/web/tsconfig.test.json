@@ -9,5 +9,5 @@
     "noEmit": true,
     "types": ["bun-types"]
   },
-  "include": ["tests"]
+  "include": ["tests", "scripts"]
 }

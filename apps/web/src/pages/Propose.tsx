@@ -109,7 +109,7 @@ export default function Propose() {
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-16 lg:px-6">
       <Helmet>
-        <title>{t('propose:meta.title')} — TNP</title>
+        <title>{`${t('propose:meta.title')} — TNP`}</title>
         <meta name="description" content={t('propose:meta.description')} />
         <link rel="canonical" href="https://tnp.network/propose" />
         <meta property="og:title" content={`${t('propose:meta.title')} — TNP`} />
