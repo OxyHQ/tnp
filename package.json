@@ -42,16 +42,16 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.15",
-    "@oxy.so/doctor": "1.10.1",
+    "@oxy.so/doctor": "1.13.2",
     "release-it": "^20.2.1"
   },
   "overrides": {
     "@oxy.so/telemetry": "2.2.0",
-    "@oxy.so/contracts": "7.0.0",
-    "@oxy.so/core": "7.49.0",
-    "@oxy.so/protocol": "1.11.1",
-    "@oxy.so/services": "14.21.0",
-    "@oxy.so/bloom": "21.0.0"
+    "@oxy.so/contracts": "7.31.0",
+    "@oxy.so/core": "7.95.2",
+    "@oxy.so/protocol": "1.11.2",
+    "@oxy.so/services": "14.24.3",
+    "@oxy.so/bloom": "24.5.0"
   },
   "resolutions": {
     "@oxy.so/telemetry": "2.2.0"
