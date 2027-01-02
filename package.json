@@ -47,11 +47,11 @@
   },
   "overrides": {
     "@oxy.so/telemetry": "2.2.0",
-    "@oxy.so/contracts": "7.31.0",
-    "@oxy.so/core": "7.95.2",
+    "@oxy.so/contracts": "7.34.0",
+    "@oxy.so/core": "7.98.0",
     "@oxy.so/protocol": "1.11.2",
     "@oxy.so/services": "14.24.3",
-    "@oxy.so/bloom": "24.5.0"
+    "@oxy.so/bloom": "24.12.0"
   },
   "resolutions": {
     "@oxy.so/telemetry": "2.2.0"

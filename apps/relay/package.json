@@ -10,7 +10,7 @@
     "test": "bun test"
   },
   "dependencies": {
-    "@oxy.so/core": "7.95.2",
+    "@oxy.so/core": "7.98.0",
     "@oxy.so/telemetry": "2.2.0",
     "@tnp/crypto": "workspace:*",
     "@tnp/protocol": "workspace:*",
